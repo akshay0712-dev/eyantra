@@ -37,6 +37,8 @@ export default function AdminRegister() {
       } else {
         setCanRegister(false);
       }
+      // mail:admin@gmail.com 
+      // password: Admin1
     } catch (err) {
       console.error("Invalid user data in localStorage:", err);
     }
