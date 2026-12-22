@@ -1,157 +1,462 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { delay, motion } from "framer-motion";
-import { fadeIn } from "../shared/varients";
+
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+
+const resourceLinks = [
+  { label: "Video Lectures", path: "/video-lectures", icon: "▶" },
+  { label: "Documents", path: "/documents", icon: "▤" },
+  { label: "Facilities", path: "/facilities", icon: "⚙" },
+];
+
+const projectLinks = [
+  { label: "Ongoing Projects", path: "/onGoingProjects", icon: "◈" },
+  { label: "Exhibition", path: "/exhibition", icon: "▣" },
+  { label: "Competition", path: "/competition", icon: "🏆" },
+];
+
+const studentLinks = [
+  { label: "Representatives", path: "/student-representatives" },
+  { label: "Participants", path: "/participants" },
+];
+
+const navLinks = [
+  { label: "About", path: "/about" },
+  { label: "Coordinator", path: "/coordinator" },
+  { label: "Collaboration", path: "/collaboration" },
+  { label: "Contact Us", path: "/contact" },
+  { label: "Developer", path: "/developer" },
+];
+
 const Navbar = () => {
-  return (
-    <div className="bg-[#42a096] text-white p-4 pr-4  font-sans sticky top-0 z-50">
-      <div className="flex flex-col md:flex-row justify-between sm:items-center sm:gap-32 z-10">
-        <motion.div
-          variants={fadeIn("down", 40, 0)}
-          initial="hidden"
-          whileInView={"show"}
-          viewport={{ once: true }}
-          className="w-[50vw] md:w-[25vw] flex flex-row "
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const location = useLocation();
+
+  const closeMenu = () => {
+    setMobileOpen(false);
+    setActiveDropdown(null);
+  };
+
+  const isActive = (path) => location.pathname === path;
+
+  const isDropdownActive = (links) =>
+    links.some((link) => isActive(link.path));
+
+  const dropdownClass = (active) =>
+    `flex items-center gap-2 transition-colors duration-200 ${
+      active ? "text-orange-400" : "text-slate-300 hover:text-orange-400"
+    }`;
+
+  const renderDropdown = (title, links, id) => {
+    const active = isDropdownActive(links);
+
+    return (
+      <div
+        className="relative"
+        onMouseEnter={() => setActiveDropdown(id)}
+        onMouseLeave={() => setActiveDropdown(null)}
+      >
+        <button
+          onClick={() =>
+            setActiveDropdown(activeDropdown === id ? null : id)
+          }
+          aria-expanded={activeDropdown === id}
+          className={`${dropdownClass(active)} py-3 text-sm font-semibold`}
         >
-          <Link to="/">
-            <img
-              src="./image/geck.gif"
-              alt="Logo"
-              className=" h-12 lg:h-20 w-24 lg:w-24  "
-            />
-          </Link>
-          <Link to="https://www.geckishanganj.org/" target="_blank">
-            <img src="./image/e_yantra.svg" alt="Logo" className=" " />
-          </Link>
-        </motion.div>
-        <motion.nav
-          variants={fadeIn("down", 40, 0)}
-          initial="hidden"
-          whileInView={"show"}
-          viewport={{ once: true }}
-          className="flex flex-row flex-wrap gap-4 text-lg">
-          <Link to="/about" className="hover:text-gray-400">
-            About
-          </Link>
-          <Link to="/coordinator" className="hover:text-gray-400">
-            Coordinator
-          </Link>
-          <div className="relative group">
-            <div className="hover:text-gray-400 cursor-pointer">Resource</div>
-            <div className="absolute left-0 md:right-0 mt-0 w-48 bg-gray-800 border border-gray-700 rounded shadow-lg opacity-0 group-hover:opacity-100 group-hover:visible transition-opacity duration-300 invisible z-50">
-              <Link
-                to="/video-lectures"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Lectures
-              </Link>
+          {title}
+          <span
+            className={`text-[10px] transition-transform duration-200 ${
+              activeDropdown === id ? "rotate-180" : ""
+            }`}
+          >
+            ▼
+          </span>
+        </button>
 
-              <Link
-                to="/documents"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Documents
-              </Link>
-              <Link
-                to="/facilities"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Facilities
-              </Link>
-            </div>
-          </div>
+        <AnimatePresence>
+          {activeDropdown === id && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              className="absolute top-full left-0 pt-3 w-60 z-50"
+            >
+              <div className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl shadow-black/30 p-2 overflow-hidden">
+                <div className="px-3 py-2 text-[10px] uppercase tracking-[0.2em] text-slate-500 font-bold">
+                  {title}
+                </div>
 
-          <div className="relative group">
-            <div className="hover:text-gray-400 cursor-pointer">Project</div>
-            <div className="absolute right-0 mt-0 w-48 bg-gray-800 border border-gray-700 rounded shadow-lg opacity-0 group-hover:opacity-100 group-hover:visible transition-opacity duration-300 invisible z-50">
-              <Link
-                to="/onGoingProjects"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                On going Projects
-              </Link>
-              <Link
-                to="/exhibition"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Exhibition
-              </Link>
-              <Link
-                to="/competition"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Competition
-              </Link>
-            </div>
-          </div>
-          <Link to="/collaboration" className="hover:text-gray-400">
-            Collaboration
-          </Link>
-          {/* <div className="relative group">
-            <div className="hover:text-gray-400 cursor-pointer">Students</div>
-            <div className="absolute right-0 mt-0 w-48 bg-gray-800 border border-gray-700 rounded shadow-lg opacity-0 group-hover:opacity-100 group-hover:visible transition-opacity duration-300 invisible">
-              <Link
-                to="/student-representatives"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Representatives
-              </Link>
-              <Link
-                to="/participants"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Participants
-              </Link>
-            </div>
-          </div> */}
+                {links.map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    onClick={closeMenu}
+                    className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition ${
+                      isActive(link.path)
+                        ? "bg-orange-500/10 text-orange-400"
+                        : "text-slate-300 hover:bg-white/5 hover:text-orange-400"
+                    }`}
+                  >
+                    <span className="text-orange-500">{link.icon}</span>
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
 
-          <div className="relative group/item">
-            {/* Main menu item */}
-            <div className="hover:text-gray-400 cursor-pointer">
-              AetherSwarm
-            </div>
+  const renderAetherDropdown = () => {
+    const aetherPaths = [
+      "/student-representatives",
+      "/participants",
+    ];
 
-            {/* Dropdown menu */}
-            <div className="absolute right-0 mt-0 w-48 bg-gray-800 border border-gray-700 rounded shadow-lg opacity-0 invisible group-hover/item:opacity-100 group-hover/item:visible transition-opacity duration-300">
-              <Link
-                to="/coordinator"
-                className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-              >
-                Coordinator
-              </Link>
-              <div className="relative group/student">
-                <div className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400 cursor-pointer">
+    const active = aetherPaths.some(isActive);
+
+    return (
+      <div
+        className="relative"
+        onMouseEnter={() => setActiveDropdown("aether")}
+        onMouseLeave={() => setActiveDropdown(null)}
+      >
+        <button
+          onClick={() =>
+            setActiveDropdown(
+              activeDropdown === "aether" ? null : "aether"
+            )
+          }
+          aria-expanded={activeDropdown === "aether"}
+          className={`${dropdownClass(active)} py-3 text-sm font-semibold`}
+        >
+          AetherSwarm
+          <span
+            className={`text-[10px] transition-transform duration-200 ${
+              activeDropdown === "aether" ? "rotate-180" : ""
+            }`}
+          >
+            ▼
+          </span>
+        </button>
+
+        <AnimatePresence>
+          {activeDropdown === "aether" && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ duration: 0.18 }}
+              className="absolute top-full right-0 pt-3 w-64 z-50"
+            >
+              <div className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl p-2">
+                <div className="px-3 py-2 text-[10px] uppercase tracking-[0.2em] text-slate-500 font-bold">
+                  AetherSwarm
+                </div>
+
+                <Link
+                  to="/coordinator"
+                  onClick={closeMenu}
+                  className="block px-3 py-3 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-orange-400 transition"
+                >
+                  <span className="text-orange-500 mr-3">◈</span>
+                  Coordinator
+                </Link>
+
+                <div className="border-t border-white/10 my-2" />
+
+                <div className="px-3 py-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Students
                 </div>
 
-                {/* Sub-menu (Only visible when hovering "Students") */}
-                <div className="absolute right-[-50%] md:right-full top-full md:top-0 w-48 bg-gray-800 border border-gray-700 rounded shadow-lg opacity-0 invisible group-hover/student:opacity-100 group-hover/student:visible transition-opacity duration-300">
+                {studentLinks.map((link) => (
                   <Link
-                    to="/student-representatives"
-                    className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
+                    key={link.path}
+                    to={link.path}
+                    onClick={closeMenu}
+                    className={`block px-3 py-3 rounded-lg text-sm transition ${
+                      isActive(link.path)
+                        ? "bg-orange-500/10 text-orange-400"
+                        : "text-slate-300 hover:bg-white/5 hover:text-orange-400"
+                    }`}
                   >
-                    Representatives
+                    <span className="text-orange-500 mr-3">↳</span>
+                    {link.label}
                   </Link>
-                  <Link
-                    to="/participants"
-                    className="block px-4 py-2 hover:bg-gray-700 hover:text-gray-400"
-                  >
-                    Participants
-                  </Link>
-                </div>
+                ))}
               </div>
-            </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
+  return (
+    <header className="sticky top-0 z-50 bg-slate-950/95 backdrop-blur-xl border-b border-white/10">
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+
+        {/* MAIN NAVBAR */}
+        <div className="min-h-[82px] flex items-center justify-between gap-5">
+
+          {/* BRAND LOGOS */}
+          <div className="flex items-center gap-3 shrink-0">
+            <Link to="/" onClick={closeMenu} className="flex items-center">
+              <img
+                src="/image/geck.gif"
+                alt="GEC Kishanganj"
+                className="h-12 md:h-14 w-auto object-contain rounded-full"
+              />
+            </Link>
+
+            <div className="h-10 w-px bg-white/20" />
+
+            <a
+              href="https://www.geckishanganj.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center"
+            >
+              <img
+                src="/image/e_yantra.svg"
+                alt="e-Yantra"
+                className="h-10 md:h-12 w-auto max-w-[100px] object-contain"
+              />
+            </a>
           </div>
 
-          <Link to="/contact" className="hover:text-gray-400">
-            Contact Us
-          </Link>
-          <Link to="/developer" className="hover:text-gray-400">
-            Developer
-          </Link>
-        </motion.nav>
+          {/* DESKTOP NAVIGATION */}
+          <nav className="hidden xl:flex items-center gap-6">
+
+            {navLinks.slice(0, 2).map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`text-sm font-semibold transition-colors ${
+                  isActive(link.path)
+                    ? "text-orange-400"
+                    : "text-slate-300 hover:text-orange-400"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            {renderDropdown("Resources", resourceLinks, "resources")}
+            {renderDropdown("Projects", projectLinks, "projects")}
+
+            {navLinks.slice(2, 3).map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`text-sm font-semibold transition-colors ${
+                  isActive(link.path)
+                    ? "text-orange-400"
+                    : "text-slate-300 hover:text-orange-400"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            {renderAetherDropdown()}
+
+            {navLinks.slice(3).map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`text-sm font-semibold transition-colors ${
+                  isActive(link.path)
+                    ? "text-orange-400"
+                    : "text-slate-300 hover:text-orange-400"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* MOBILE / TABLET TOGGLE */}
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="xl:hidden w-11 h-11 rounded-xl border border-white/10 bg-white/5 text-white flex items-center justify-center text-xl hover:bg-orange-500 transition"
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? "✕" : "☰"}
+          </button>
+        </div>
+
+        {/* MOBILE NAVIGATION */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.nav
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25 }}
+              className="xl:hidden overflow-visible border-t border-white/10"
+            >
+              <div className="py-5 flex flex-col gap-1 max-h-[75vh] overflow-y-auto">
+
+                {navLinks.slice(0, 2).map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    onClick={closeMenu}
+                    className={`px-4 py-3 rounded-lg text-sm font-semibold ${
+                      isActive(link.path)
+                        ? "text-orange-400 bg-orange-500/10"
+                        : "text-slate-300 hover:bg-white/5"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+
+                {/* RESOURCE MOBILE DROPDOWN */}
+                <div>
+                  <button
+                    onClick={() =>
+                      setActiveDropdown(
+                        activeDropdown === "resources" ? null : "resources"
+                      )
+                    }
+                    className="w-full flex justify-between items-center px-4 py-3 text-sm font-semibold text-slate-300"
+                  >
+                    Resources
+                    <span>{activeDropdown === "resources" ? "−" : "+"}</span>
+                  </button>
+
+                  {activeDropdown === "resources" && (
+                    <div className="ml-4 border-l border-orange-500/30 pl-3">
+                      {resourceLinks.map((link) => (
+                        <Link
+                          key={link.path}
+                          to={link.path}
+                          onClick={closeMenu}
+                          className="block px-4 py-3 text-sm text-slate-400 hover:text-orange-400"
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* PROJECT MOBILE DROPDOWN */}
+                <div>
+                  <button
+                    onClick={() =>
+                      setActiveDropdown(
+                        activeDropdown === "projects" ? null : "projects"
+                      )
+                    }
+                    className="w-full flex justify-between items-center px-4 py-3 text-sm font-semibold text-slate-300"
+                  >
+                    Projects
+                    <span>{activeDropdown === "projects" ? "−" : "+"}</span>
+                  </button>
+
+                  {activeDropdown === "projects" && (
+                    <div className="ml-4 border-l border-orange-500/30 pl-3">
+                      {projectLinks.map((link) => (
+                        <Link
+                          key={link.path}
+                          to={link.path}
+                          onClick={closeMenu}
+                          className="block px-4 py-3 text-sm text-slate-400 hover:text-orange-400"
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  to="/collaboration"
+                  onClick={closeMenu}
+                  className="px-4 py-3 text-sm font-semibold text-slate-300 hover:text-orange-400"
+                >
+                  Collaboration
+                </Link>
+
+                {/* AETHERSWARM MOBILE DROPDOWN */}
+                <div>
+                  <button
+                    onClick={() =>
+                      setActiveDropdown(
+                        activeDropdown === "aether" ? null : "aether"
+                      )
+                    }
+                    className="w-full flex justify-between items-center px-4 py-3 text-sm font-semibold text-slate-300"
+                  >
+                    AetherSwarm
+                    <span>{activeDropdown === "aether" ? "−" : "+"}</span>
+                  </button>
+
+                  {activeDropdown === "aether" && (
+                    <div className="ml-4 border-l border-orange-500/30 pl-3">
+                      <Link
+                        to="/coordinator"
+                        onClick={closeMenu}
+                        className="block px-4 py-3 text-sm text-slate-400 hover:text-orange-400"
+                      >
+                        Coordinator
+                      </Link>
+
+                      <div className="px-4 py-2 text-xs uppercase tracking-widest text-slate-500">
+                        Students
+                      </div>
+
+                      {studentLinks.map((link) => (
+                        <Link
+                          key={link.path}
+                          to={link.path}
+                          onClick={closeMenu}
+                          className="block px-4 py-3 text-sm text-slate-400 hover:text-orange-400"
+                        >
+                          ↳ {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {navLinks.slice(3).map((link) => (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    onClick={closeMenu}
+                    className={`px-4 py-3 text-sm font-semibold rounded-lg ${
+                      isActive(link.path)
+                        ? "text-orange-400 bg-orange-500/10"
+                        : "text-slate-300 hover:text-orange-400"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+
+                <div className="mt-4 mx-4 p-4 bg-orange-500/10 border border-orange-500/20 rounded-xl">
+                  <p className="text-orange-400 font-bold text-sm">
+                    e-Yantra Lab
+                  </p>
+                  <p className="text-slate-400 text-xs mt-1">
+                    Government Engineering College, Kishanganj
+                  </p>
+                </div>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </div>
-    </div>
+    </header>
   );
 };
 

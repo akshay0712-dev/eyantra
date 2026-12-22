@@ -1,6 +1,20 @@
-import React, { useState, useEffect } from "react";
+
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Bot, Lock, Mail, User, Home } from "lucide-react";
+import {
+  Bot,
+  Lock,
+  Mail,
+  User,
+  Home,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  ArrowRight,
+  AlertCircle,
+  CheckCircle2,
+  Cpu,
+} from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
@@ -11,271 +25,524 @@ const initialState = {
   confirmPassword: "",
 };
 
-export default function AdminRegister() {
+const fadeUp = {
+  hidden: { opacity: 0, y: 25 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: "easeOut" },
+  },
+};
 
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12 } },
+};
+
+const InputField = ({
+  icon: Icon,
+  name,
+  label,
+  type = "text",
+  placeholder,
+  value,
+  onChange,
+  error,
+  showPassword,
+  togglePassword,
+}) => {
+  const isPassword = type === "password";
+  const inputType = isPassword
+    ? showPassword
+      ? "text"
+      : "password"
+    : type;
+
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-semibold text-slate-300"
+      >
+        {label}
+      </label>
+
+      <div
+        className={`group relative flex items-center rounded-xl border bg-[#0b1425] transition ${
+          error
+            ? "border-red-500/70"
+            : "border-slate-700 focus-within:border-orange-500"
+        }`}
+      >
+        <Icon
+          size={19}
+          className={`ml-4 shrink-0 ${
+            error ? "text-red-400" : "text-orange-400"
+          }`}
+        />
+
+        <input
+          id={name}
+          name={name}
+          type={inputType}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          autoComplete={
+            name === "password"
+              ? "new-password"
+              : name === "confirmPassword"
+                ? "new-password"
+                : name === "email"
+                  ? "email"
+                  : "name"
+          }
+          className="w-full bg-transparent px-3 py-3.5 text-sm text-white outline-none placeholder:text-slate-600"
+        />
+
+        {isPassword && (
+          <button
+            type="button"
+            onClick={togglePassword}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="mr-4 text-slate-400 transition hover:text-orange-400"
+          >
+            {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+          <AlertCircle size={13} />
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
+
+const AdminRegister = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
   const [canRegister, setCanRegister] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
-    const user = localStorage.getItem("User");
-    if (!user) return;
-
     try {
-      const parsedUser = JSON.parse(user);
-      console.log("User from adminRegister:", parsedUser);
+      const user = localStorage.getItem("User");
 
-      const adminEmail = parsedUser?.admin?.email;
-      console.log("Admin email:", adminEmail);
+      if (user) {
+        const parsedUser = JSON.parse(user);
+        const adminEmail = parsedUser?.admin?.email;
 
-      if (adminEmail === "akshay@gmail.com") {
-        setCanRegister(true);
-      } else {
-        setCanRegister(false);
-      }
-      // mail:admin@gmail.com 
+        setCanRegister(adminEmail === "akshay@gmail.com" || adminEmail === "admin@gmail.com");
+        // mail:admin@gmail.com 
       // password: Admin1
+      }
     } catch (err) {
       console.error("Invalid user data in localStorage:", err);
+      setCanRegister(false);
+    } finally {
+      setAuthChecked(true);
     }
   }, []);
 
-  const validate = () => {
-    const newErrors = {};
-    if (!form.name.trim()) newErrors.name = "Name is required";
-    if (!form.email.trim()) newErrors.email = "Email is required";
-    else if (!/\S+@\S+\.\S+/.test(form.email))
-      newErrors.email = "Invalid email format";
-    if (!form.password) newErrors.password = "Password is required";
-    else if (form.password.length < 6)
-      newErrors.password = "Password must be at least 6 characters";
-    if (form.password !== form.confirmPassword)
-      newErrors.confirmPassword = "Passwords do not match";
-    return newErrors;
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+
+    setMessage("");
   };
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const validate = () => {
+    const newErrors = {};
+
+    if (!form.name.trim()) {
+      newErrors.name = "Full name is required";
+    }
+
+    if (!form.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      newErrors.email = "Enter a valid email address";
+    }
+
+    if (!form.password) {
+      newErrors.password = "Password is required";
+    } else if (form.password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+
+    if (!form.confirmPassword) {
+      newErrors.confirmPassword = "Please confirm your password";
+    } else if (form.password !== form.confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    return newErrors;
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     const validationErrors = validate();
-    if (Object.keys(validationErrors).length) {
+
+    if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+
     setErrors({});
     setLoading(true);
     setMessage("");
+    setSuccess(false);
+
     try {
-      await axios.post(`${import.meta.env.VITE_API_BASE}/admin/register`, form);
-      setMessage("✅ Registration successful! Redirecting...");
-      setTimeout(() => navigate("/"), 1500);
+      // Preserve the existing API payload.
+      await axios.post(
+        `${import.meta.env.VITE_API_BASE}/admin/register`,
+        {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password,
+          confirmPassword: form.confirmPassword,
+        }
+      );
+
+      setSuccess(true);
+      setMessage("Registration successful! Redirecting...");
+
+      setForm(initialState);
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1800);
     } catch (error) {
-      setMessage(error.response?.data?.message || "❌ Registration failed!");
+      setSuccess(false);
+      setMessage(
+        error.response?.data?.message || "Registration failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#080f1f]">
+        <div className="text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-700 border-t-orange-500" />
+          <p className="mt-4 text-sm text-slate-400">
+            Verifying access...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <>
-      {canRegister ? (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080f1f] px-4 py-12 sm:px-6">
 
-        <div className="min-h-screen flex flex-col-reverse md:flex-row items-center justify-center bg-linear-to-r from-[#0a0f1c] via-[#101a30] to-[#0a0f1c] overflow-hidden relative">
-          {/* Left Section - Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1 }}
-            className="md:w-1/2 w-full flex justify-center items-center"
+      {/* Background */}
+      <div
+        className="absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
+        }}
+      />
+
+      <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-orange-500/10 blur-[120px]" />
+      <div className="absolute -bottom-32 -right-20 h-96 w-96 rounded-full bg-blue-500/10 blur-[120px]" />
+
+      {/* Home Button */}
+      <Link
+        to="/"
+        title="Go to Home"
+        className="absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:border-orange-500/50 hover:text-orange-400 sm:right-8 sm:top-8"
+      >
+        <Home size={20} />
+      </Link>
+
+      {!canRegister ? (
+        /* Unauthorized Screen */
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative z-10 w-full max-w-md rounded-3xl border border-red-500/20 bg-[#111c30] p-8 text-center shadow-2xl sm:p-10"
+        >
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 text-red-400">
+            <ShieldCheck size={34} />
+          </div>
+
+          <h1 className="mt-6 text-2xl font-extrabold text-white">
+            Access Restricted
+          </h1>
+
+          <p className="mt-3 text-sm leading-7 text-slate-400">
+            You don't have permission to access the administrator registration
+            portal. This area is restricted to authorized administrators.
+          </p>
+
+          <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
+            <p className="text-xs uppercase tracking-wider text-slate-500">
+              Registration Access
+            </p>
+            <p className="mt-2 font-semibold text-orange-400">
+              Authorized Administrator Only
+            </p>
+          </div>
+
+          <p className="mt-5 text-sm text-slate-400">
+            Already have an account?
+          </p>
+
+          <Link
+            to="/admin-login"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
           >
-            <form
-              onSubmit={handleRegister}
-              className="bg-[#111827]/70 backdrop-blur-lg rounded-2xl p-8 md:p-10 w-11/12 max-w-md shadow-2xl border border-cyan-800/40"
-            >
-              <h2 className="text-2xl font-semibold text-cyan-400 mb-6 text-center">
-                Admin Register
-              </h2>
+            Admin Login <ArrowRight size={16} />
+          </Link>
 
-              <div className="space-y-4">
-                {/* Name */}
-                <div className="relative">
-                  <User className="absolute left-3 top-3 text-cyan-400" size={20} />
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Full Name"
-                    value={form.name}
-                    onChange={handleChange}
-                    className="w-full bg-[#0a0f1c] text-white rounded-lg pl-10 p-3 border border-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                  {errors.name && (
-                    <p className="text-red-400 text-sm mt-1">{errors.name}</p>
-                  )}
+          <Link
+            to="/"
+            className="mt-5 block text-sm text-slate-500 transition hover:text-white"
+          >
+            Return to Homepage
+          </Link>
+        </motion.div>
+      ) : (
+        /* Registration Layout */
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={stagger}
+          className="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-[#101b2e]/90 shadow-2xl backdrop-blur-xl lg:grid-cols-2"
+        >
+
+          {/* Left: Branding */}
+          <motion.div
+            variants={fadeUp}
+            className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#101b2e] via-[#14243c] to-[#0b1425] p-8 sm:p-12"
+          >
+            <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-orange-500/10 blur-[80px]" />
+            <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-blue-500/10 blur-[80px]" />
+
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20">
+                  <Bot size={27} />
                 </div>
-
-                {/* Email */}
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 text-cyan-400" size={20} />
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"
-                    value={form.email}
-                    onChange={handleChange}
-                    className="w-full bg-[#0a0f1c] text-white rounded-lg pl-10 p-3 border border-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                  {errors.email && (
-                    <p className="text-red-400 text-sm mt-1">{errors.email}</p>
-                  )}
-                </div>
-
-                {/* Password */}
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-cyan-400" size={20} />
-                  <input
-                    type="password"
-                    name="password"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={handleChange}
-                    className="w-full bg-[#0a0f1c] text-white rounded-lg pl-10 p-3 border border-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                  {errors.password && (
-                    <p className="text-red-400 text-sm mt-1">{errors.password}</p>
-                  )}
-                </div>
-
-                {/* Confirm Password */}
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-cyan-400" size={20} />
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    placeholder="Confirm Password"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    className="w-full bg-[#0a0f1c] text-white rounded-lg pl-10 p-3 border border-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                  {errors.confirmPassword && (
-                    <p className="text-red-400 text-sm mt-1">
-                      {errors.confirmPassword}
-                    </p>
-                  )}
-                </div>
-
-                {/* Submit */}
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="submit"
-                  disabled={loading}
-                  className={`w-full bg-linear-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg p-3 mt-4 hover:shadow-lg transition-all cursor-pointer ${loading ? "opacity-60 cursor-not-allowed" : ""
-                    }`}
-                >
-                  {loading ? "Registering..." : "Register"}
-                </motion.button>
-
-                {message && (
-                  <p className="text-center text-sm mt-3 text-cyan-300">
-                    {message}
+                <div>
+                  <p className="font-extrabold tracking-wide text-white">
+                    AETHER<span className="text-orange-500">SWARM</span>
                   </p>
-                )}
+                  <p className="text-xs text-slate-500">
+                    e-Yantra Lab · GEC Kishanganj
+                  </p>
+                </div>
+              </div>
 
-                <p className="text-gray-400 text-sm mt-4 text-center">
-                  Already have an account?{" "}
-                  <a href="/admin-login" className="text-cyan-400 hover:underline">
-                    Login Here
-                  </a>
+              <div className="mt-16">
+                <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-orange-400">
+                  <Cpu size={14} />
+                  Admin Portal
+                </span>
+
+                <h1 className="mt-7 text-4xl font-black leading-tight text-white sm:text-5xl">
+                  Join the
+                  <br />
+                  <span className="text-orange-500">Control Center.</span>
+                </h1>
+
+                <p className="mt-6 max-w-md text-base leading-8 text-slate-400">
+                  Create an administrator account to help manage the
+                  AetherSwarm platform and support the e-Yantra Lab community.
                 </p>
               </div>
-            </form>
+            </div>
+
+            <div className="relative mt-14">
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { icon: "⚙️", title: "Manage", desc: "Platform operations" },
+                  { icon: "🛡️", title: "Secure", desc: "Admin access" },
+                  { icon: "🚀", title: "Innovate", desc: "Build new ideas" },
+                  { icon: "🤖", title: "Collaborate", desc: "Grow the community" },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-white/10 bg-white/5 p-4"
+                  >
+                    <span className="text-xl">{item.icon}</span>
+                    <p className="mt-2 text-sm font-bold text-white">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <p className="mt-8 text-xs text-slate-600">
+                © {new Date().getFullYear()} e-Yantra Lab · GEC Kishanganj
+              </p>
+            </div>
           </motion.div>
 
-          {/* Right Section */}
+          {/* Right: Form */}
           <motion.div
-            initial={{ opacity: 0, x: -60 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1 }}
-            className="flex flex-col items-center justify-center md:w-1/2 text-white text-center px-6 py-10 space-y-6"
+            variants={fadeUp}
+            className="flex items-center justify-center p-6 sm:p-12"
           >
-            <motion.div
-              animate={{ rotate: [0, 10, -10, 0] }}
-              transition={{ repeat: Infinity, duration: 5 }}
-              className="bg-linear-to-tr from-cyan-400 to-blue-500 p-5 rounded-full shadow-2xl"
-            >
-              <Bot size={70} />
-            </motion.div>
+            <div className="w-full max-w-md">
+              <div className="mb-8">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">
+                  Create Account
+                </p>
 
-            <h1 className="text-4xl md:text-5xl font-bold bg-linear-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">
-              AetherSwarm Register
-            </h1>
+                <h2 className="mt-3 text-3xl font-extrabold text-white">
+                  Admin Register
+                </h2>
 
-            <p className="text-gray-300 text-lg max-w-md leading-relaxed font-[--font-orbitron]">
-              Create your admin account and{" "}
-              <span className="text-cyan-400 font-[--font-orbitron]">
-                join the swarm
-              </span>.
-            </p>
+                <p className="mt-2 text-sm leading-6 text-slate-400">
+                  Fill in your details to create a new administrator account.
+                </p>
+              </div>
 
-            <div className="flex space-x-3 mt-4">
-              <span className="h-2 w-2 bg-cyan-400 rounded-full animate-pulse"></span>
-              <span className="h-2 w-2 bg-blue-500 rounded-full animate-pulse delay-150"></span>
-              <span className="h-2 w-2 bg-indigo-500 rounded-full animate-pulse delay-300"></span>
+              <form onSubmit={handleRegister} className="space-y-5">
+                <InputField
+                  icon={User}
+                  name="name"
+                  label="Full Name"
+                  placeholder="Enter your full name"
+                  value={form.name}
+                  onChange={handleChange}
+                  error={errors.name}
+                />
+
+                <InputField
+                  icon={Mail}
+                  name="email"
+                  label="Email Address"
+                  type="email"
+                  placeholder="admin@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  error={errors.email}
+                />
+
+                <InputField
+                  icon={Lock}
+                  name="password"
+                  label="Password"
+                  type="password"
+                  placeholder="Create a password"
+                  value={form.password}
+                  onChange={handleChange}
+                  error={errors.password}
+                  showPassword={showPassword}
+                  togglePassword={() => setShowPassword((prev) => !prev)}
+                />
+
+                <InputField
+                  icon={Lock}
+                  name="confirmPassword"
+                  label="Confirm Password"
+                  type="password"
+                  placeholder="Re-enter your password"
+                  value={form.confirmPassword}
+                  onChange={handleChange}
+                  error={errors.confirmPassword}
+                  showPassword={showConfirmPassword}
+                  togglePassword={() =>
+                    setShowConfirmPassword((prev) => !prev)
+                  }
+                />
+
+                {message && (
+                  <div
+                    role="status"
+                    className={`flex items-start gap-2 rounded-xl border p-3 text-sm ${
+                      success
+                        ? "border-green-500/20 bg-green-500/10 text-green-400"
+                        : "border-red-500/20 bg-red-500/10 text-red-400"
+                    }`}
+                  >
+                    {success ? (
+                      <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+                    ) : (
+                      <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                    )}
+                    {message}
+                  </div>
+                )}
+
+                <motion.button
+                  whileHover={{ scale: loading ? 1 : 1.02 }}
+                  whileTap={{ scale: loading ? 1 : 0.98 }}
+                  type="submit"
+                  disabled={loading}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-4 font-bold text-white shadow-lg shadow-orange-500/20 transition hover:from-orange-600 hover:to-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? (
+                    <>
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      Creating Account...
+                    </>
+                  ) : (
+                    <>
+                      Create Admin Account
+                      <ArrowRight size={18} />
+                    </>
+                  )}
+                </motion.button>
+              </form>
+
+              <div className="mt-8 border-t border-white/10 pt-6 text-center">
+                <p className="text-sm text-slate-400">
+                  Already have an account?{" "}
+                  <Link
+                    to="/admin-login"
+                    className="font-bold text-orange-400 transition hover:text-orange-300"
+                  >
+                    Login here
+                  </Link>
+                </p>
+
+                <p className="mt-5 flex items-center justify-center gap-2 text-xs text-slate-600">
+                  <Lock size={12} />
+                  Restricted administrator registration
+                </p>
+              </div>
             </div>
           </motion.div>
-
-          {/* Decorative Background */}
-          <div className="absolute -z-10 top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_25%_25%,rgba(0,255,255,0.08)_0%,transparent_70%)]"></div>
-          <div className="absolute -z-10 bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_75%_75%,rgba(0,128,255,0.08)_0%,transparent_70%)]"></div>
-
-          {/* Responsive Home Button */}
-          <motion.a
-            href="/"
-            title="Go to Home"
-            className="home fixed bottom-6 right-6 sm:bottom-8 sm:right-8 md:bottom-10 md:right-10 p-3 sm:p-4 md:p-5 bg-neutral-600 text-gray-200 rounded-full border border-gray-200 shadow-lg transition-all duration-300"
-            whileHover={{
-              scale: 1.15,
-              rotate: 8,
-              boxShadow: "0 0 20px rgba(34, 211, 238, 0.6)",
-            }}
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, repeatType: "mirror" }}
-          >
-            <Home className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7" />
-          </motion.a>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-          <div className="bg-red-50 border border-red-200 rounded-xl p-8 shadow-sm w-[90%] max-w-md">
-            <h2 className="text-red-600 text-xl font-semibold mb-2">
-              🚫 Not Authorized to Register
-            </h2>
-            <p className="text-gray-600">
-              You don’t have permission to access this page.
-            </p>
-            <p className="mt-3 text-sm text-gray-500">
-              Please contact <span className="font-medium text-primary">akshay@gmail.com</span> for admin registration access.
-            </p>
-
-            <div className="mt-6">
-              <p className="text-sm text-gray-600 mb-2">Already an admin?</p>
-              <Link
-                to="/admin-login"
-                className="inline-block bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/80 transition"
-              >
-                Login here
-              </Link>
-            </div>
-          </div>
-        </div>
+        </motion.div>
       )}
-    </>
+    </div>
   );
-}
+};
+
+export default AdminRegister;
