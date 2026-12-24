@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -59,7 +58,7 @@ const AdminLayout = () => {
   }, []);
 
   useEffect(() => {
-    setCanRegister(user?.admin?.email === "akshay@gmail.com");
+    setCanRegister(user?.admin?.email === "admin@gmail.com");
   }, [user]);
 
   const handleLogout = () => {
@@ -81,13 +80,11 @@ const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100 font-sans">
-
       {/* =========================================
           TOP NAVBAR
       ========================================= */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#080f1f] text-white shadow-lg">
         <div className="flex h-[76px] items-center justify-between px-4 sm:px-6 lg:px-8">
-
           {/* Brand */}
           <div className="flex items-center gap-3 sm:gap-5">
             <button
@@ -135,7 +132,6 @@ const AdminLayout = () => {
 
           {/* Right Actions */}
           <div className="flex items-center gap-3 sm:gap-5">
-
             {canRegister && (
               <Link
                 to="/admin-register"
@@ -177,7 +173,6 @@ const AdminLayout = () => {
           MAIN LAYOUT
       ========================================= */}
       <div className="relative flex flex-1">
-
         {/* Mobile Overlay */}
         {mobileMenuOpen && (
           <button
@@ -196,7 +191,6 @@ const AdminLayout = () => {
             mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-
           {/* Sidebar Heading */}
           <div className="border-b border-white/10 px-6 py-7">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-orange-400">
@@ -204,9 +198,7 @@ const AdminLayout = () => {
               Administration
             </div>
 
-            <h2 className="text-xl font-bold text-white">
-              Control Panel
-            </h2>
+            <h2 className="text-xl font-bold text-white">Control Panel</h2>
 
             <p className="mt-1 text-xs leading-5 text-slate-400">
               Manage your e-Yantra Lab portal.
@@ -214,8 +206,7 @@ const AdminLayout = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-6">
-
+          <nav className="admin-sidebar-nav min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-6">
             <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
               Workspace
             </p>

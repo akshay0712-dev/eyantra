@@ -10,7 +10,16 @@
   }
 }
 
-/* 👇 Theme customization — Tailwind v4 style */
+/* Hide scrollbar but keep scrolling enabled */
+.admin-sidebar-nav {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer and Edge */
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
 @theme {
   --animate-spin-slow: spin-slow 8s linear infinite;
 
@@ -24,4 +33,47 @@
 
   --font-orbitron: "Orbitron", sans-serif;
   --color-primary: #5044E5;
+}
+
+
+
+/* Edit Event Quill Editor */
+.edit-event-quill .ql-toolbar.ql-snow {
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+  padding: 12px;
+}
+
+.edit-event-quill .ql-container.ql-snow {
+  border: none;
+  font-size: 14px;
+  color: #374151;
+}
+
+.edit-event-quill .ql-editor {
+  min-height: 240px;
+  line-height: 1.7;
+  padding: 16px;
+}
+
+.edit-event-quill .ql-editor.ql-blank::before {
+  color: #9ca3af;
+  font-style: normal;
+}
+
+.edit-event-quill .ql-toolbar button:hover,
+.edit-event-quill .ql-toolbar button.ql-active,
+.edit-event-quill .ql-toolbar .ql-picker-label:hover {
+  color: #f97316;
+}
+
+.edit-event-quill .ql-toolbar button:hover .ql-stroke,
+.edit-event-quill .ql-toolbar button.ql-active .ql-stroke {
+  stroke: #f97316;
+}
+
+.edit-event-quill .ql-toolbar button:hover .ql-fill,
+.edit-event-quill .ql-toolbar button.ql-active .ql-fill {
+  fill: #f97316;
 }
